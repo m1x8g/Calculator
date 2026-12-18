@@ -20,12 +20,8 @@ window.title("Calculator")
 #Window background
 window.configure(bg=bg)
 
-operator=""
 total_output=""
 latest=""
-num = 0
-x=""
-
 operators=["+","-","*","/"]
 
 # label
@@ -38,61 +34,135 @@ def round_num(number):
     return number
 
 def update(number):
-    global total_output
-    global latest
+        global total_output
+        global latest
+        global last
 
-    if number == "reset":
-        total_output = ""
-        latest = ""
-        label.config(text=total_output)
-        return
-
-    if number == "equals":
-        latest = number
-        return
-
-    if number in operators:
-        if latest not in operators and latest != "equals" and len(total_output)<15:
-            total_output += number
-            latest = number
-    else:
-        if latest == "equals":
+        if number == "reset":
             total_output = ""
-        if len(total_output)<15:    
-            total_output += number
+            latest = ""
+            label.config(text=total_output)
+            return
 
-    label.config(text=total_output)
+        if number == "equals":
+            latest = number
+            return
 
-    latest=number
+        if number in operators:
+            if latest not in operators and latest != "equals" and len(total_output)<15:
+                total_output += number
+                latest = number
+        else:
+            if latest == "equals":
+                total_output = ""
+            elif latest == "^2":
+                return
+            elif latest == "^0.5":
+                return
+            elif len(total_output)<15:
+                total_output += number
+
+        label.config(text=total_output)
+
+        latest=number
 
 def calculate():
-    global total_output
-    global x
+    global latest
 
-    x=total_output.split()
+    expression = total_output
 
-    label.config(text=total_output)
+    if not expression:
+        return
 
-# buttons
-def update2(number, operator):
-    global num
-    if operator== "+":
-        num +=number
-    if operator=="-":
-        num -=number
-    if operator== "*":
-        num=num * number  
-        num=round_num(num)
-    if operator== "/":
-        num=num / number
-        num=round_num(num)
-    if operator== "square" or operator=="squareroot":
-        num=num ** number
-        num=round_num(num)   
-    if operator== "reset":
-        num=0
+    # Add spaces for the split
+    expression = expression.replace("^2", " ^2 ")
+    expression = expression.replace("^0.5", " ^0.5 ")
 
-    label.config(text=num)
+    for op in operators:
+        expression = expression.replace(op, f" {op} ")
+
+    # Split
+    x = expression.split()
+
+    # turning numbers strings into int
+    for index, num in enumerate(x):
+        if num not in operators and num not in ["^2", "^0.5"]:
+            x[index] = int(num)
+
+    # Calculate individual operations
+    def calc(operator):
+        operator_pos=x.index(operator)
+        left_num=operator_pos-1
+        right_num=operator_pos+1
+
+        # check ^2
+        if operator == "^2":
+            x[operator_pos] = x[left_num] ** 2
+            x.pop(left_num)
+
+        # check ^0.5
+        elif operator == "^0.5":
+            x[operator_pos] = x[left_num] ** 0.5
+            x.pop(left_num)
+
+        # operators
+        else:
+            if operator == "+":
+                result = x[left_num] + x[right_num]
+            elif operator == "-":
+                result = x[left_num] - x[right_num]
+            elif operator == "*":
+                result = x[left_num] * x[right_num]
+            elif operator == "/":
+                result = x[left_num] / x[right_num]
+
+            x[operator_pos] = result
+            x.pop(right_num)
+            x.pop(left_num)
+
+    # ^2 and ^0.5
+    while "^2" in x or "^0.5" in x:
+        if "^2" in x and "^0.5" in x:
+            if x.index("^2") < x.index("^0.5"):
+                calc("^2")
+            else:
+                calc("^0.5")
+        elif "^2" in x:
+            calc("^2")
+        else:
+            calc("^0.5")
+
+    # Multiplication and division
+    while "*" in x or "/" in x:
+        if "*" in x and "/" in x:
+            if x.index("*") < x.index("/"):
+                calc("*")
+            else:
+                calc("/")
+        elif "*" in x:
+            calc("*")
+        else:
+            calc("/")
+
+    # Add and minus
+    while "+" in x or "-" in x:
+        if "+" in x and "-" in x:
+            if x.index("+") < x.index("-"):
+                calc("+")
+            else:
+                calc("-")
+        elif "+" in x:
+            calc("+")
+        else:
+            calc("-")
+
+    # Check if its a desimal and display answer
+    answer = round_num(x[0])
+
+    label.config(text=answer)
+
+    latest = "equals"
+
 
 #buttons
 button1 = tk.Button(window, text="1", command=lambda: update("1"),height=3 ,width=7, bg=nk, fg=Text,font=("Arial", 10))
@@ -142,16 +212,14 @@ button_half.grid(row=3,column=7, padx=8, pady=6,sticky="nsew")
 button_square = tk.Button(window, text="x^2", command=lambda: update("^2"),height=3 ,width=7, bg=fk, fg=Text,font=("Arial", 10))
 button_square.grid(row=4,column=6, padx=8, pady=6,sticky="nsew")
 
-button_root = tk.Button(window, text="√", command=lambda: update("√"),height=3 ,width=7, bg=fk, fg=Text,font=("Arial", 10))
+button_root = tk.Button(window, text="√", command=lambda: update("^0.5"),height=3 ,width=7, bg=fk, fg=Text,font=("Arial", 10))
 button_root.grid(row=4,column=7, padx=8, pady=6,sticky="nsew")
 
 button_reset = tk.Button(window, text="C", command=lambda: update("reset"),height=3 ,width=7, bg=reset, fg=Text,font=("Arial", 10))
 button_reset.grid(row=1,column=1, padx=8, pady=6,sticky="nsew")
 
-button_equals = tk.Button(window, text="=", command=lambda: update("equals"),height=3 ,width=7, bg=equals, fg=Text,font=("Arial", 10))
+button_equals = tk.Button(window, text="=", command=calculate, height=3, width=7, bg=equals, fg=Text, font=("Arial", 10))
 button_equals.grid(row=1,column=2, padx=8, pady=6,sticky="nsew")
-
-
 
 # Start the GUI event loop
 window.mainloop()
