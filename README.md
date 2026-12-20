@@ -26,6 +26,7 @@ This is a learning project. I built an interface and added my own expression eva
 Some ideas ill use in the future:
 - Add decimal inputs
 - Add more operators
+- Work with negative numbers
 
 ## About
 This is a project built to let me practice Python functions, global variables, GUI development and implimenting mathematical logic.

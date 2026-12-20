@@ -94,7 +94,7 @@ def calculate():
         operator_pos=x.index(operator)
         left_num=operator_pos-1
         right_num=operator_pos+1
-        
+
         if left_num < 0:
             label.config(text="Invalid")
             return False
@@ -136,13 +136,17 @@ def calculate():
     while "^2" in x or "^0.5" in x:
         if "^2" in x and "^0.5" in x:
             if x.index("^2") < x.index("^0.5"):
-                calc("^2")
+                if calc("^2") == False:
+                    return
             else:
-                calc("^0.5")
+                if calc("^0.5") == False:
+                    return
         elif "^2" in x:
-            calc("^2")
+            if calc("^2") == False:
+                return
         else:
-            calc("^0.5")
+            if calc("^0.5") == False:
+                return
 
     # Multiplication and division
     while "*" in x or "/" in x:
