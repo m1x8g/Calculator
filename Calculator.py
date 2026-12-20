@@ -94,7 +94,15 @@ def calculate():
         operator_pos=x.index(operator)
         left_num=operator_pos-1
         right_num=operator_pos+1
+        
+        if left_num < 0:
+            label.config(text="Invalid")
+            return False
 
+        if operator not in ["^2", "^0.5"] and right_num >= len(x):
+            label.config(text="Invalid")
+            return False
+        
         # check ^2
         if operator == "^2":
             x[operator_pos] = x[left_num] ** 2
@@ -107,15 +115,15 @@ def calculate():
 
         # operators
         else:
-            if operator == "+":
-                result = x[left_num] + x[right_num]
+            if operator == "+": 
+                    result = x[left_num] + x[right_num]
             elif operator == "-":
                 result = x[left_num] - x[right_num]
             elif operator == "*":
                 result = x[left_num] * x[right_num]
             elif operator == "/":
                 if x[right_num] == 0:
-                    label.config(text="Cannot divide by 0")
+                    label.config(text="Invalid")
                     return False
                 result = x[left_num] / x[right_num]
 
@@ -156,13 +164,17 @@ def calculate():
     while "+" in x or "-" in x:
         if "+" in x and "-" in x:
             if x.index("+") < x.index("-"):
-                calc("+")
+                if calc("+") == False:
+                    return
             else:
-                calc("-")
+                if calc("-") == False:
+                    return
         elif "+" in x:
-            calc("+")
+            if calc("+") == False:
+                return
         else:
-            calc("-")
+            if calc("-") == False:
+                return
 
     # Check if its a desimal and display answer
     answer = round_num(x[0])
