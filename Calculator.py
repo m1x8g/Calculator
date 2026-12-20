@@ -114,11 +114,15 @@ def calculate():
             elif operator == "*":
                 result = x[left_num] * x[right_num]
             elif operator == "/":
+                if x[right_num] == 0:
+                    label.config(text="Cannot divide by 0")
+                    return False
                 result = x[left_num] / x[right_num]
 
             x[operator_pos] = result
             x.pop(right_num)
             x.pop(left_num)
+        return True
 
     # ^2 and ^0.5
     while "^2" in x or "^0.5" in x:
@@ -136,13 +140,17 @@ def calculate():
     while "*" in x or "/" in x:
         if "*" in x and "/" in x:
             if x.index("*") < x.index("/"):
-                calc("*")
+                if calc("*") == False:
+                    return
             else:
-                calc("/")
+                if calc("/") == False:
+                    return
         elif "*" in x:
-            calc("*")
+            if calc("*") == False:
+                return
         else:
-            calc("/")
+            if calc("/") == False:
+                return
 
     # Add and minus
     while "+" in x or "-" in x:
