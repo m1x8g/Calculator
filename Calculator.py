@@ -28,11 +28,13 @@ operators=["+","-","*","/"]
 label=tk.Label(window,text=total_output ,width=14, bg=bg, fg=Text,font=("Arial", 20))
 label.place(x=170,y=15)
 
+# Rounding numbers
 def round_num(number):
     if number == round(number):
         return int(number)
     return number
 
+# Updating
 def update(number):
         global total_output
         global latest
@@ -66,6 +68,7 @@ def update(number):
 
         latest=number
 
+# Actual calculations
 def calculate():
     global latest
 
@@ -91,14 +94,15 @@ def calculate():
 
     # Calculate individual operations
     def calc(operator):
+        # First number, operator and second number locations:
         operator_pos=x.index(operator)
         left_num=operator_pos-1
         right_num=operator_pos+1
 
+        #check for bugs
         if left_num < 0:
             label.config(text="Invalid")
             return False
-
         if operator not in ["^2", "^0.5"] and right_num >= len(x):
             label.config(text="Invalid")
             return False
@@ -182,13 +186,12 @@ def calculate():
 
     # Check if its a desimal and display answer
     answer = round_num(x[0])
-
     label.config(text=answer)
 
     latest = "equals"
 
 
-#buttons
+#Number buttons
 button1 = tk.Button(window, text="1", command=lambda: update("1"),height=3 ,width=7, bg=nk, fg=Text,font=("Arial", 10))
 button1.grid(row=2,column=1, padx=8, pady=6,sticky="nsew")
 
@@ -220,7 +223,7 @@ button0 = tk.Button(window, text="0", command=lambda: update("0"),height=3 ,widt
 button0.grid(row=5,column=2, padx=8, pady=6,sticky="nsew")
 
 
-
+# Operative buttons
 button_add = tk.Button(window, text="+", command=lambda: update("+"),height=3 ,width=7, bg=fk, fg=Text,font=("Arial", 10))
 button_add.grid(row=2,column=6, padx=8, pady=6,sticky="nsew")
 
